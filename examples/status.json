@@ -1,0 +1,53 @@
+{
+  "updated_at": "2026-01-01T00:00:00Z",
+  "mode": "OK",
+  "active": {
+    "id": "google",
+    "server_name": "www.google.com",
+    "dest": "www.google.com:443",
+    "priority": 10
+  },
+  "probes": [
+    {
+      "id": "google",
+      "priority": 10,
+      "ok": true,
+      "host": "www.google.com",
+      "port": 443,
+      "sni": "www.google.com",
+      "error": null,
+      "peer_cn": "example-cn",
+      "latency_ms": 42
+    },
+    {
+      "id": "microsoft",
+      "priority": 20,
+      "ok": true,
+      "host": "www.microsoft.com",
+      "port": 443,
+      "sni": "www.microsoft.com",
+      "error": null,
+      "peer_cn": "example-cn",
+      "latency_ms": 80
+    }
+  ],
+  "service_domains": [
+    {
+      "name": "gateway.example.com",
+      "role": "app-gateway",
+      "dns": "cloudflare_proxied"
+    },
+    {
+      "name": "direct.example.com",
+      "role": "subscribe-direct",
+      "dns": "direct_a_to_vps"
+    }
+  ],
+  "reality_port": 8443,
+  "address_hint": "direct.example.com or <SERVER_IP>",
+  "client_hint": "Client SNI/serverName MUST equal active.server_name. Re-fetch subscription after mode=FAILOVER.",
+  "fingerprint_hint": "chrome",
+  "security": "reality",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp"
+}

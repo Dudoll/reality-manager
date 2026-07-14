@@ -1,0 +1,10 @@
+# Ignore local secrets and runtime artifacts if someone copies a live tree here.
+*.env
+reality-client.env
+**/.env
+**/status.json.bak*
+*.key
+*.pem
+!examples/
+templates/config.local.yaml
+/var/

@@ -1,0 +1,86 @@
+# Reality camouflage manager — EXAMPLE TEMPLATE (no secrets).
+# Split: service_domains (what you actually publish) vs reality_camouflage_targets (SNI/dest list).
+#
+# Copy to /etc/v2ray-agent/reality-manager/config.yaml and edit for your host.
+# Do not put Reality private keys, UUIDs, or shortIds in this file.
+
+listen:
+  # Externally reachable Reality port on this host.
+  reality_port: 8443
+  inbound_tag: VLESS_REALITY_Vision_EXAMPLE_8443
+  retire_inbound_tags:
+    - VLESS_REALITY_Vision_EXAMPLE_ALT_8444
+  xray_confdir: /etc/v2ray-agent/xray/conf
+  xray_conf_file: /etc/v2ray-agent/xray/conf/00-reality-inbound.json
+
+# Domains that THIS service already publishes (inventory — not camouflage targets).
+service_domains:
+  - name: gateway.example.com
+    role: app-gateway
+    dns: cloudflare_proxied
+    access: cloudflare_access
+    origin: 127.0.0.1:18080
+    notes: Orange-cloud + CF Access; nginx should only accept Cloudflare ranges if applicable
+  - name: release.example.com
+    role: app-gateway-release
+    dns: cloudflare_proxied
+    access: none_or_cf
+    origin: 127.0.0.1:18081
+    notes: Orange-cloud front
+  - name: direct.example.com
+    role: subscribe-direct
+    dns: direct_a_to_vps
+    access: none
+    tls_cert: /etc/v2ray-agent/tls/direct.example.com.crt
+    notes: A→<SERVER_IP> grey/direct; suitable for Reality address hostname + status URL
+  - name: cf-front.example.com
+    role: subscribe-cf
+    dns: cloudflare_proxied
+    access: none
+    notes: Orange-cloud subscribe front (not for Reality TCP dial)
+  - name: ipv6.example.com
+    role: xray-tls-sni
+    dns: direct_aaaa
+    access: none
+    tls_cert: /etc/v2ray-agent/tls/ipv6.example.com.crt
+    notes: AAAA direct; optional TLS SNI host on other ports
+
+# Ordered camouflage SNI/dest list. Lowest priority number wins among enabled + healthy.
+reality_camouflage_targets:
+  - id: google
+    server_name: www.google.com
+    dest: www.google.com:443
+    priority: 10
+    enabled: true
+  - id: microsoft
+    server_name: www.microsoft.com
+    dest: www.microsoft.com:443
+    priority: 20
+    enabled: true
+  - id: cloudflare
+    server_name: www.cloudflare.com
+    dest: www.cloudflare.com:443
+    priority: 30
+    enabled: true
+
+healthcheck:
+  interval_seconds: 300
+  connect_timeout_seconds: 5
+  on_all_failed: keep_last_good_and_fail_closed
+  log_file: /var/log/reality-manager/health.log
+  status_file: /var/lib/reality-manager/status.json
+  state_file: /var/lib/reality-manager/state.json
+
+client_sync:
+  status_url_path: /reality/status.json
+  address_hint: "direct.example.com or <SERVER_IP>"
+  subscribe_rewrite: true
+  subscribe_paths:
+    # Replace with your local subscribe file paths (tokens redacted in this template).
+    - /etc/v2ray-agent/subscribe/clashMeta/<SUBSCRIBE_TOKEN>
+    - /etc/v2ray-agent/subscribe/clashMetaProfiles/<SUBSCRIBE_TOKEN>
+    - /etc/v2ray-agent/subscribe/sing-box/<SUBSCRIBE_TOKEN>
+    - /etc/v2ray-agent/subscribe/default/<SUBSCRIBE_TOKEN>
+  notes: >
+    Clients must use SNI matching status.active.server_name.
+    Re-fetch subscription after failover.

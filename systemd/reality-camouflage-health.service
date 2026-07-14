@@ -1,0 +1,12 @@
+[Unit]
+Description=Reality camouflage target healthcheck and failover
+After=network-online.target xray.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /etc/v2ray-agent/reality-manager/reality_camouflage.py run --config /etc/v2ray-agent/reality-manager/config.yaml
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
